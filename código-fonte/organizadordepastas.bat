@@ -144,7 +144,7 @@ function Invoke-MonthOrganization([string]$Target, [bool]$RenameExisting) {
 }
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'Organizador de Meses - v1.0'
+$form.Text = 'Organizador de Pastas - v1.1'
 $form.Font = New-Object System.Drawing.Font('Segoe UI', 9)
 $form.AutoScaleMode = 'Dpi'
 $form.AutoScaleDimensions = New-Object System.Drawing.SizeF(96, 96)
@@ -158,7 +158,7 @@ $intro = New-Object System.Windows.Forms.Label
 $intro.Location = New-Object System.Drawing.Point(16, 12)
 $intro.Size = New-Object System.Drawing.Size(588, 34)
 $intro.Anchor = 'Top, Left, Right'
-$intro.Text = "O Organizador de Pastas te permite selecionar uma pasta específica e criar os 12 meses do ano em uma pasta nova ou uma já existente. Basta apontar para onde ela fica e informe o nome abaixo que deseja por ou alterar."
+$intro.Text = "Selecione a pasta-base e informe o nome da pasta que receberá os 12 meses. Se ela já existir, será reutilizada."
 $form.Controls.Add($intro)
 
 $baseLabel = New-Object System.Windows.Forms.Label
@@ -278,6 +278,103 @@ $run.Add_Click({
         $form.UseWaitCursor = $false
     }
 })
+
+# Tema visual independente da organizacao das pastas.
+$themeState = [pscustomobject]@{ Dark = $false; NativeAvailable = $false }
+try {
+    if (-not ('OrganizerThemeNative' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class OrganizerThemeNative {
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmSetWindowAttribute(
+        IntPtr hwnd, int attribute, ref int value, int size);
+}
+'@
+    }
+    $themeState.NativeAvailable = $true
+} catch {
+    # A barra de titulo pode manter o tema do Windows em sistemas antigos.
+}
+
+$themeButton = New-Object System.Windows.Forms.Button
+$themeButton.Location = New-Object System.Drawing.Point(454, 260)
+$themeButton.Size = New-Object System.Drawing.Size(150, 32)
+$themeButton.Anchor = 'Top, Right'
+$themeButton.AccessibleName = 'Alternar entre modo claro e modo escuro'
+$form.Controls.Add($themeButton)
+
+function Set-OrganizerTheme([bool]$Dark) {
+    $themeState.Dark = $Dark
+    if ($Dark) {
+        $palette = @{
+            Background = '#1E1E1E'; Foreground = '#F3F4F6'
+            Field = '#292929'; ReadOnly = '#242424'
+            Button = '#333333'; Border = '#646464'
+            Hover = '#454545'; Pressed = '#525252'; Muted = '#C8CDD3'
+        }
+    } else {
+        $palette = @{
+            Background = '#F5F6F8'; Foreground = '#202124'
+            Field = '#FFFFFF'; ReadOnly = '#ECEFF3'
+            Button = '#FFFFFF'; Border = '#9CA3AF'
+            Hover = '#E5E7EB'; Pressed = '#D1D5DB'; Muted = '#4B5563'
+        }
+    }
+    $colors = @{}
+    foreach ($key in $palette.Keys) {
+        $colors[$key] = [Drawing.ColorTranslator]::FromHtml($palette[$key])
+    }
+    $form.SuspendLayout()
+    try {
+        $form.BackColor = $colors.Background
+        $form.ForeColor = $colors.Foreground
+        foreach ($control in $form.Controls) {
+            $control.ForeColor = $colors.Foreground
+            $control.BackColor = $colors.Background
+            if ($control -is [System.Windows.Forms.TextBox]) {
+                $control.BorderStyle = 'FixedSingle'
+                if ($control.ReadOnly) { $control.BackColor = $colors.ReadOnly }
+                else { $control.BackColor = $colors.Field }
+            } elseif ($control -is [System.Windows.Forms.Button]) {
+                $control.FlatStyle = 'Flat'
+                $control.UseVisualStyleBackColor = $false
+                $control.BackColor = $colors.Button
+                $control.FlatAppearance.BorderSize = 1
+                $control.FlatAppearance.BorderColor = $colors.Border
+                $control.FlatAppearance.MouseOverBackColor = $colors.Hover
+                $control.FlatAppearance.MouseDownBackColor = $colors.Pressed
+            } elseif ($control -is [System.Windows.Forms.CheckBox]) {
+                $control.UseVisualStyleBackColor = $false
+                $control.FlatStyle = 'Flat'
+            }
+        }
+        $scope.ForeColor = $colors.Muted
+        $run.BackColor = [Drawing.ColorTranslator]::FromHtml('#2563EB')
+        $run.ForeColor = [Drawing.Color]::White
+        $run.FlatAppearance.BorderColor = $run.BackColor
+        $run.FlatAppearance.MouseOverBackColor = [Drawing.ColorTranslator]::FromHtml('#1D4ED8')
+        $run.FlatAppearance.MouseDownBackColor = [Drawing.ColorTranslator]::FromHtml('#1E40AF')
+        if ($Dark) { $themeButton.Text = 'Modo claro' }
+        else { $themeButton.Text = 'Modo escuro' }
+        if ($form.IsHandleCreated -and $themeState.NativeAvailable) {
+            try {
+                $darkTitle = [int]$Dark
+                [void][OrganizerThemeNative]::DwmSetWindowAttribute(
+                    $form.Handle, 20, [ref]$darkTitle, 4)
+            } catch {
+                # Nao interrompe a interface se a API nao estiver disponivel.
+            }
+        }
+    } finally {
+        $form.ResumeLayout($true)
+        $form.Invalidate($true)
+    }
+}
+$themeButton.Add_Click({ Set-OrganizerTheme -Dark (-not $themeState.Dark) })
+$form.Add_HandleCreated({ Set-OrganizerTheme -Dark $themeState.Dark })
+Set-OrganizerTheme -Dark $false
 
 $form.Add_Shown({
     # Mantem a janela inicial dentro da area util, inclusive com escala de tela.
