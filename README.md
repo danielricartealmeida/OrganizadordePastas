@@ -1,57 +1,54 @@
-# Organizador de Pastas
+<p align="left">
+  <a href="README.md"><img src="assets/english-badge.png" alt="English"></a>
+  <a href="README.pt-BR.md"><img src="assets/portuguese-badge.png" alt="Português"></a>
+</p>
 
-O Organizador de Pastas nasceu da necessidade de criar, com frequência,
-pastas para arquivos gerados ao longo do ano: registros de caixa,
-PDFs de notas fiscais, imagens de documentos, entre outros.
+# Folder Organizer
 
-Para simplificar esse trabalho repetitivo, desenvolvi esta ferramenta
-com auxílio do ChatGPT.
+Folder Organizer was created to address the recurring need to create folders for files generated throughout the year, such as cash-register records, invoice PDFs and document images.
 
-## O que ele faz
+To simplify this repetitive task, I developed this tool with assistance from ChatGPT.
 
-- Cria pastas de "01 - Janeiro" até "12 - Dezembro".
-- Permite escolher a pasta-base e o nome da pasta que receberá os meses.
-- Reutiliza uma pasta existente quando o nome informado corresponde a ela.
-- Opcionalmente, padroniza nomes existentes, como "JANEIRO" para "01 - Janeiro".
-- Mostra o resultado das operações e informa conflitos encontrados.
+## What it does
 
-## Como usar
+- Creates folders from `01 - January` through `12 - December`.
+- Lets you choose the base folder and the name of the folder that will contain the months.
+- Reuses an existing folder when the informed name matches it.
+- Optionally standardizes existing names, such as changing `JANUARY` to `01 - January`.
+- Displays operation results and reports any conflicts found.
 
-1. Execute o arquivo `.bat` e mantenha o terminal aberto durante o uso.
-2. Clique em "Selecionar..." e escolha a pasta-base.
-3. Informe o nome da pasta que receberá os meses.
-4. Para renomear meses existentes, marque "Padronizar meses existentes".
-5. Clique no botão de criar/organizar e confira o resultado.
+## How to use it
 
-### Exemplo: organizar uma pasta existente
+1. Run the `.bat` file and keep the terminal open while using the tool.
+2. Click **Select...** and choose the base folder.
+3. Enter the name of the folder that will contain the months.
+4. To rename existing month folders, check **Standardize existing months**.
+5. Click the create/organize button and review the result.
 
-Imagine que você tenha uma pasta chamada `2026` dentro de `Documentos`
-e queira organizar os meses nela:
+### Example: organizing an existing folder
 
-- Selecione a pasta `Documentos`.
-- Digite `2026` no campo de nome.
-- Marque "Padronizar meses existentes" se quiser ajustar os nomes
-  das pastas de meses que já estiverem lá.
-- Clique no botão de criar/organizar.
+Imagine that you have a folder called `2026` inside `Documents` and want to organize the months in it:
 
-O programa criará os meses ausentes dentro de `Documentos\2026`
-e padronizará os nomes reconhecidos se a opção estiver marcada.
+- Select the `Documents` folder.
+- Enter `2026` in the name field.
+- Check **Standardize existing months** if you want to adjust the names of month folders that are already there.
+- Click the create/organize button.
 
-Se a pasta `2026` ainda não existir, ela será criada.
+The program will create missing months inside `Documents\\2026` and standardize recognized names if the option is enabled.
 
-## Observações
+If the `2026` folder does not exist yet, it will be created.
 
-- O programa atua somente nos meses diretamente dentro da pasta de destino.
-- Os arquivos dentro dos meses permanecem em suas respectivas pastas.
-- Se houver mais de uma pasta reconhecida para o mesmo mês, o programa
-  informa o conflito e não altera aquele mês.
-- O programa não renomeia a pasta principal nem mescla pastas duplicadas.
+## Notes
 
-## Tecnologias
+- The program only operates on month folders directly inside the destination folder.
+- Files inside the month folders remain in their respective folders.
+- If more than one recognized folder exists for the same month, the program reports the conflict and leaves that month unchanged.
+- The program does not rename the main folder or merge duplicate folders.
 
-Batch e Windows PowerShell, com interface em Windows Forms.
+## Technologies
 
-## Desenvolvimento
+Batch and Windows PowerShell, with a Windows Forms interface.
 
-O projeto atende à necessidade que motivou sua criação.
-Melhorias e novas funcionalidades poderão ser adicionadas futuramente.
+## Development
+
+The project meets the need that motivated its creation. Improvements and new features may be added in the future.
