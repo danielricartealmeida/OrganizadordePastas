@@ -3,9 +3,9 @@
   <a href="README.pt-BR.md"><img src="assets/portuguese-badge.png" alt="Português"></a>
 </p>
 
-# Organizador de Pastas
+# MonthFlow
 
-O Organizador de Pastas nasceu da necessidade de criar, com frequência, pastas para arquivos gerados ao longo do ano: registros de caixa, PDFs de notas fiscais, imagens de documentos, entre outros.
+O MonthFlow nasceu da necessidade de criar, com frequência, pastas para arquivos gerados ao longo do ano: registros de caixa, PDFs de notas fiscais, imagens de documentos, entre outros.
 
 Para simplificar esse trabalho repetitivo, desenvolvi esta ferramenta com auxílio do ChatGPT.
 
@@ -52,3 +52,6 @@ Batch e Windows PowerShell, com interface em Windows Forms.
 ## Desenvolvimento
 
 O projeto atende à necessidade que motivou sua criação. Melhorias e novas funcionalidades poderão ser adicionadas futuramente.
+
+
+> The executable must be rebuilt from the updated source before release. / O executável precisa ser recriado a partir do código atualizado antes da publicação.

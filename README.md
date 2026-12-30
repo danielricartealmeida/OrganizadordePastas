@@ -52,3 +52,6 @@ Batch and Windows PowerShell, with a Windows Forms interface.
 ## Development
 
 The project meets the need that motivated its creation. Improvements and new features may be added in the future.
+
+
+> The executable must be rebuilt from the updated source before release. / O executável precisa ser recriado a partir do código atualizado antes da publicação.

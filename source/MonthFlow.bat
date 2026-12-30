@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-title Organizador de Pastas
+title MonthFlow
 set "ORGANIZADOR_SELF=%~f0"
 echo Abrindo o Organizador de Pastas...
 powershell.exe -NoLogo -NoProfile -STA -Command "try { $ErrorActionPreference='Stop'; $raw=[IO.File]::ReadAllText($env:ORGANIZADOR_SELF,[Text.Encoding]::UTF8); & ([scriptblock]::Create(($raw -split '(?m)^# POWERSHELL-BEGIN\r?$',2)[1])) } catch { Write-Host $_.Exception.Message; exit 1 }"
@@ -20,6 +20,9 @@ Add-Type -AssemblyName System.Drawing
 
 $months = @('Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
     'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro')
+
+$languageState = [pscustomobject]@{ English = $false }
+function T([string]$pt, [string]$en) { if ($languageState.English) { return $en }; return $pt }
 
 function ConvertTo-MonthKey([string]$Text) {
     $decomposed = $Text.Normalize([Text.NormalizationForm]::FormD)
@@ -42,21 +45,21 @@ function Get-MonthNumber([string]$Name) {
 function Get-TargetPath([string]$Parent, [string]$Name) {
     if ([string]::IsNullOrWhiteSpace($Parent) -or
         -not [IO.Directory]::Exists($Parent)) {
-        throw 'Selecione uma pasta-base existente.'
+        throw (T 'Selecione uma pasta-base existente.' 'Select an existing parent folder.')
     }
     if ([string]::IsNullOrWhiteSpace($Name) -or $Name -in @('.', '..') -or
         $Name.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0 -or
         $Name -match '[. ]$' -or
         $Name -match '^(?i:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:\.|$)') {
-        throw 'Digite um nome de pasta válido, sem barras, caracteres proibidos ou ponto/espaço no final.'
+        throw (T 'Digite um nome de pasta válido, sem barras, caracteres proibidos ou ponto/espaço no final.' 'Enter a valid folder name without invalid characters or a trailing dot or space.')
     }
     $target = [IO.Path]::Combine([IO.Path]::GetFullPath($Parent), $Name)
     if (Test-Path -LiteralPath $target) {
         $item = Get-Item -LiteralPath $target -Force
-        if (-not $item.PSIsContainer) { throw 'Já existe um arquivo com esse nome no destino.' }
+        if (-not $item.PSIsContainer) { throw (T 'Já existe um arquivo com esse nome no destino.' 'A file with this name already exists in the destination.') }
         # OneDrive tambem usa ReparsePoint. Bloqueia apenas links/juncoes reais.
         if ($item.LinkType -in @('SymbolicLink', 'Junction')) {
-            throw 'A pasta de destino é um link ou uma junção. Escolha a pasta real.'
+            throw (T 'A pasta de destino é um link ou uma junção. Escolha a pasta real.' 'The destination is a link or junction. Choose the actual folder.')
         }
     }
     return $target
@@ -82,15 +85,15 @@ function Invoke-MonthOrganization([string]$Target, [bool]$RenameExisting) {
 
         if ($RenameExisting -and $candidates.Count -gt 1) {
             $action = 'Skip'
-            $reason = 'Mais de uma pasta para esse mês: ' + (($candidates.Name) -join ', ')
+            $reason = (T 'Mais de uma pasta para esse mês: ' 'Multiple folders for this month: ') + (($candidates.Name) -join ', ')
         } elseif ($exact.Count -gt 0 -and -not $exact[0].PSIsContainer) {
             $action = 'Skip'
-            $reason = 'Já existe um arquivo com o nome do mês.'
+            $reason = (T 'Já existe um arquivo com o nome do mês.' 'A file already uses the month folder name.')
         } elseif ($RenameExisting -and $candidates.Count -eq 1) {
             $source = $candidates[0]
             if ($source.LinkType -in @('SymbolicLink', 'Junction')) {
                 $action = 'Skip'
-                $reason = 'A pasta é um link ou uma junção.'
+                $reason = (T 'A pasta é um link ou uma junção.' 'The folder is a link or junction.')
             } elseif ($source.Name -ceq $standard) {
                 $action = 'Exists'
             } else {
@@ -107,7 +110,7 @@ function Invoke-MonthOrganization([string]$Target, [bool]$RenameExisting) {
 
     [void][IO.Directory]::CreateDirectory($Target)
     $lines = New-Object 'System.Collections.Generic.List[string]'
-    $lines.Add('Destino: ' + $Target)
+    $lines.Add((T 'Destino: ' 'Destination: ') + $Target)
     $lines.Add('')
     $created = 0; $renamed = 0; $existing = 0; $warnings = 0
     foreach ($step in $plan) {
@@ -116,35 +119,35 @@ function Invoke-MonthOrganization([string]$Target, [bool]$RenameExisting) {
                 'Create' {
                     [void][IO.Directory]::CreateDirectory($step.Path)
                     $created++
-                    $lines.Add('[CRIADA] ' + $step.Name)
+                    $lines.Add((T '[CRIADA] ' '[CREATED] ') + $step.Name)
                 }
                 'Rename' {
                     Rename-Item -LiteralPath $step.Source.FullName -NewName $step.Name -ErrorAction Stop
                     $renamed++
-                    $lines.Add('[RENOMEADA] ' + $step.Source.Name + ' -> ' + $step.Name)
+                    $lines.Add((T '[RENOMEADA] ' '[RENAMED] ') + $step.Source.Name + ' -> ' + $step.Name)
                 }
                 'Exists' {
                     $existing++
-                    $lines.Add('[JÁ EXISTE] ' + $step.Name)
+                    $lines.Add((T '[JÁ EXISTE] ' '[EXISTS] ') + $step.Name)
                 }
                 'Skip' {
                     $warnings++
-                    $lines.Add('[AVISO] ' + $step.Name + ': ' + $step.Reason + ' Nenhuma alteração nesse mês.')
+                    $lines.Add((T '[AVISO] ' '[WARNING] ') + $step.Name + ': ' + $step.Reason + (T ' Nenhuma alteração nesse mês.' ' No changes made for this month.'))
                 }
             }
         } catch {
             $warnings++
-            $lines.Add('[ERRO] ' + $step.Name + ': ' + $_.Exception.Message)
+            $lines.Add((T '[ERRO] ' '[ERROR] ') + $step.Name + ': ' + $_.Exception.Message)
         }
     }
     $lines.Add('')
-    $lines.Add(('Criadas: {0} | Renomeadas: {1} | Já existentes: {2} | Avisos/erros: {3}' -f
+    $lines.Add(((T 'Criadas: {0} | Renomeadas: {1} | Já existentes: {2} | Avisos/erros: {3}' 'Created: {0} | Renamed: {1} | Existing: {2} | Warnings/errors: {3}') -f
         $created, $renamed, $existing, $warnings))
     return [pscustomobject]@{ Text = ($lines -join "`r`n"); Warnings = $warnings }
 }
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'Organizador de Pastas - v1.1'
+$form.Text = 'MonthFlow'
 $form.Font = New-Object System.Drawing.Font('Segoe UI', 9)
 $form.AutoScaleMode = 'Dpi'
 $form.AutoScaleDimensions = New-Object System.Drawing.SizeF(96, 96)
@@ -182,7 +185,7 @@ $form.Controls.Add($browse)
 $browse.Add_Click({
     $picker = New-Object System.Windows.Forms.FolderBrowserDialog
     try {
-        $picker.Description = 'Selecione a pasta que receberá a subpasta com os meses.'
+        $picker.Description = (T 'Selecione a pasta que receberá a subpasta com os meses.' 'Select the parent folder for the monthly folders.')
         $picker.ShowNewFolderButton = $false
         if ([IO.Directory]::Exists($baseBox.Text)) { $picker.SelectedPath = $baseBox.Text }
         if ($picker.ShowDialog($form) -eq [System.Windows.Forms.DialogResult]::OK) {
@@ -226,8 +229,8 @@ $preview.ReadOnly = $true
 $form.Controls.Add($preview)
 $updatePreview = {
     if ($baseBox.Text -and $nameBox.Text) {
-        $preview.Text = 'Destino: ' + $baseBox.Text.TrimEnd('\') + '\' + $nameBox.Text
-    } else { $preview.Text = 'Destino: selecione a pasta-base e informe um nome.' }
+        $preview.Text = (T 'Destino: ' 'Destination: ') + $baseBox.Text.TrimEnd('\') + '\' + $nameBox.Text
+    } else { $preview.Text = (T 'Destino: selecione a pasta-base e informe um nome.' 'Destination: choose a parent folder and enter a name.') }
 }
 $baseBox.Add_TextChanged($updatePreview)
 $nameBox.Add_TextChanged($updatePreview)
@@ -260,7 +263,7 @@ $form.Controls.Add($log)
 $run.Add_Click({
     $run.Enabled = $false
     $form.UseWaitCursor = $true
-    $statusLabel.Text = 'Processando...'
+    $statusLabel.Text = (T 'Processando...' 'Processing...')
     $log.Clear()
     $form.Refresh()
     try {
@@ -268,10 +271,10 @@ $run.Add_Click({
         $result = Invoke-MonthOrganization -Target $target -RenameExisting $renameBox.Checked
         $log.Text = $result.Text
         if ($result.Warnings -gt 0) {
-            $statusLabel.Text = 'Concluído com avisos/erros. Confira o resultado.'
-        } else { $statusLabel.Text = 'Concluído! Os 12 meses estão organizados.' }
+            $statusLabel.Text = (T 'Concluído com avisos/erros. Confira o resultado.' 'Completed with warnings or errors. Check the results.')
+        } else { $statusLabel.Text = (T 'Concluído! Os 12 meses estão organizados.' 'Done! All 12 months are organized.') }
     } catch {
-        $statusLabel.Text = 'Operação interrompida. Confira o resultado.'
+        $statusLabel.Text = (T 'Operação interrompida. Confira o resultado.' 'Operation stopped. Check the results.')
         $log.Text = $_.Exception.Message
     } finally {
         $run.Enabled = $true
@@ -356,8 +359,8 @@ function Set-OrganizerTheme([bool]$Dark) {
         $run.FlatAppearance.BorderColor = $run.BackColor
         $run.FlatAppearance.MouseOverBackColor = [Drawing.ColorTranslator]::FromHtml('#1D4ED8')
         $run.FlatAppearance.MouseDownBackColor = [Drawing.ColorTranslator]::FromHtml('#1E40AF')
-        if ($Dark) { $themeButton.Text = 'Modo claro' }
-        else { $themeButton.Text = 'Modo escuro' }
+        if ($Dark) { $themeButton.Text = (T 'Modo claro' 'Light mode') }
+        else { $themeButton.Text = (T 'Modo escuro' 'Dark mode') }
         if ($form.IsHandleCreated -and $themeState.NativeAvailable) {
             try {
                 $darkTitle = [int]$Dark
@@ -375,6 +378,29 @@ function Set-OrganizerTheme([bool]$Dark) {
 $themeButton.Add_Click({ Set-OrganizerTheme -Dark (-not $themeState.Dark) })
 $form.Add_HandleCreated({ Set-OrganizerTheme -Dark $themeState.Dark })
 Set-OrganizerTheme -Dark $false
+
+# Language selection changes interface text without changing the month names.
+$languageButton = New-Object System.Windows.Forms.Button
+$languageButton.Location = New-Object System.Drawing.Point(300, 260)
+$languageButton.Size = New-Object System.Drawing.Size(145, 32)
+$languageButton.Anchor = 'Top, Right'
+$form.Controls.Add($languageButton)
+function Set-InterfaceLanguage {
+    $intro.Text = T 'Selecione a pasta-base e informe o nome da pasta que receberá os 12 meses. Se ela já existir, será reutilizada.' 'Select a parent folder and enter the name of the folder that will contain the 12 months.'
+    $baseLabel.Text = T '1. Pasta-base' '1. Parent folder'
+    $browse.Text = T 'Selecionar...' 'Browse...'
+    $nameLabel.Text = T '2. Nome da pasta nova ou existente' '2. New or existing folder name'
+    $renameBox.Text = T 'Padronizar meses existentes (ex: JANEIRO -> 01 - Janeiro)' 'Standardize existing months (e.g. JANEIRO -> 01 - Janeiro)'
+    $scope.Text = T 'Meses duplicados geram um aviso e não são alterados.' 'Duplicate months are reported and left unchanged.'
+    $run.Text = T 'Crie/Organize' 'Create / organize'
+    $languageButton.Text = T 'English' 'Português'
+    $themeButton.AccessibleName = T 'Alternar tema claro e escuro' 'Toggle light and dark theme'
+    Set-OrganizerTheme -Dark $themeState.Dark
+    & $updatePreview
+    $statusLabel.Text = T 'Pronto para começar.' 'Ready to start.'
+}
+$languageButton.Add_Click({ $languageState.English = -not $languageState.English; Set-InterfaceLanguage })
+Set-InterfaceLanguage
 
 $form.Add_Shown({
     # Mantem a janela inicial dentro da area util, inclusive com escala de tela.
