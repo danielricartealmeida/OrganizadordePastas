@@ -1,13 +1,18 @@
-<p align="left">
-  <a href="README.md"><img src="assets/english-badge.png" alt="English"></a>
-  <a href="README.pt-BR.md"><img src="assets/portuguese-badge.png" alt="Português"></a>
-</p>
+<p align="center"><a href="README.md"><img src="assets/monthflow/lang-en-active.svg" alt="English"></a> <a href="README.pt-BR.md"><img src="assets/monthflow/lang-pt.svg" alt="Português"></a></p>
 
-# Folder Organizer
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/monthflow/header-dark.svg"><img src="assets/monthflow/header-light.svg" alt="MonthFlow" width="100%"></picture></p>
 
-Folder Organizer was created to address the recurring need to create folders for files generated throughout the year, such as cash-register records, invoice PDFs and document images.
+<p align="center"><strong>Organize the months of the year in a few clicks.</strong></p>
+<p align="center">Create and standardize monthly folders for your documents on Windows.</p>
 
-To simplify this repetitive task, I developed this tool with assistance from ChatGPT.
+<p align="center"><img src="assets/monthflow/windows.svg" alt="Windows" height="28">　<strong>Batch · PowerShell · Windows Forms</strong></p>
+
+## ✨ Features
+
+<table width="100%">
+<tr><td width="50%" align="center" valign="middle"><img src="assets/monthflow/card-width.svg" alt="" width="400" height="1"><br><img src="assets/monthflow/calendar.svg" alt="" width="43"><br><strong>12 months</strong><br>Creates missing months.<br><img src="assets/monthflow/card-width.svg" alt="" width="400" height="1"></td><td width="50%" align="center" valign="middle"><img src="assets/monthflow/card-width.svg" alt="" width="400" height="1"><br><img src="assets/monthflow/folder.svg" alt="" width="43"><br><strong>Destination folder</strong><br>Create or reuse a folder.<br><img src="assets/monthflow/card-width.svg" alt="" width="400" height="1"></td></tr>
+<tr><td width="50%" align="center" valign="middle"><img src="assets/monthflow/card-width.svg" alt="" width="400" height="1"><br><img src="assets/monthflow/standard.svg" alt="" width="43"><br><strong>Optional standardization</strong><br>Adjusts existing month names.<br><img src="assets/monthflow/card-width.svg" alt="" width="400" height="1"></td><td width="50%" align="center" valign="middle"><img src="assets/monthflow/card-width.svg" alt="" width="400" height="1"><br><img src="assets/monthflow/protect.svg" alt="" width="43"><br><strong>Conflict reporting</strong><br>Reports duplicate months.<br><img src="assets/monthflow/card-width.svg" alt="" width="400" height="1"></td></tr>
+</table>
 
 ## What it does
 
@@ -38,20 +43,29 @@ The program will create missing months inside `Documents\\2026` and standardize 
 
 If the `2026` folder does not exist yet, it will be created.
 
-## Notes
+<details>
+<summary><strong>Notes</strong></summary>
 
 - The program only operates on month folders directly inside the destination folder.
 - Files inside the month folders remain in their respective folders.
 - If more than one recognized folder exists for the same month, the program reports the conflict and leaves that month unchanged.
 - The program does not rename the main folder or merge duplicate folders.
 
-## Technologies
+</details>
+
+<details>
+<summary><strong>Technologies</strong></summary>
 
 Batch and Windows PowerShell, with a Windows Forms interface.
 
-## Development
+</details>
+
+<details>
+<summary><strong>Development</strong></summary>
 
 The project meets the need that motivated its creation. Improvements and new features may be added in the future.
 
 
 > The executable must be rebuilt from the updated source before release. / O executável precisa ser recriado a partir do código atualizado antes da publicação.
+
+</details>
